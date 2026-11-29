@@ -58,7 +58,7 @@ def _jsonable(value):
     return value
 
 
-def _run_query(session, name, cql, params):
+def run_query(session, name, cql, params):
     start = time.perf_counter()
     rows = list(session.execute(session.prepare(cql), params))
     return {
@@ -83,7 +83,7 @@ def _query_params(latest_usage, latest_ticket):
     ]
 
 
-def _format_results(queries):
+def format_results(queries):
     lines = []
     for query in queries:
         lines += [query["name"], query["cql"], f"parámetros: {query['params']}", ""]
@@ -132,7 +132,7 @@ def run(record):
                 raise RuntimeError(f"{table}: {rows_source} filas de origen != {rows_cassandra} en Cassandra")
 
         named = read_named_queries(config.CQL_DIR / "queries.cql", keyspace)
-        queries = [_run_query(session, name, cql, params) for (name, cql), params in zip(named, _query_params(latest, latest_ticket), strict=True)]
+        queries = [run_query(session, name, cql, params) for (name, cql), params in zip(named, _query_params(latest, latest_ticket), strict=True)]
     finally:
         cluster.shutdown()
         mart.unpersist()
@@ -141,7 +141,7 @@ def run(record):
     for query in queries:
         log.info("%s -> %d filas en %.1f ms", query["name"].split(":")[0], len(query["rows"]), query["duration_ms"])
     results_path = config.EVIDENCE / RESULTS_FILE
-    results_path.write_text(_format_results(queries), encoding="utf-8")
+    results_path.write_text(format_results(queries), encoding="utf-8")
 
     record.input(mart_path, tables[USAGE_TABLE]["rows_source"])
     for name in ("tickets_by_org_date", "revenue_by_org_month", "genai_tokens_by_org_date"):

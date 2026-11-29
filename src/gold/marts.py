@@ -72,3 +72,23 @@ def cost_anomaly_mart(usage: DataFrame) -> DataFrame:
         F.when(F.col("is_cost_anomaly"), F.when(F.col("cost_robust_z") > 0, "high").otherwise("low")).alias("direction"),
         F.col("series_days").cast("int").alias("series_days"),
     )
+
+
+def billing_profile(billing: DataFrame, usage: DataFrame) -> dict:
+    by_currency = billing.groupBy("currency").agg(
+        F.count("*").alias("invoices"),
+        F.round(F.avg("subtotal"), 2).alias("avg_subtotal"),
+        F.round(F.sum(F.col("subtotal") - F.col("credits") + F.col("taxes")), 2).alias("total_before_fx"),
+        F.round(F.sum("revenue_usd"), 2).alias("revenue_usd"),
+    )
+    monthly_usage = usage.groupBy("org_id", F.trunc("usage_date", "month").alias("month")).agg(
+        F.sum("daily_cost_usd").alias("usage_cost_usd")
+    )
+    with_usage = billing.join(monthly_usage, ["org_id", "month"])
+    return {
+        "by_currency": {row["currency"]: {k: float(v) if k != "invoices" else v for k, v in row.asDict().items() if k != "currency"}
+                        for row in by_currency.collect()},
+        "orgs_with_several_currencies": billing.groupBy("org_id").agg(F.count_distinct("currency").alias("n")).filter("n > 1").count(),
+        "invoices_without_usage": billing.count() - with_usage.count(),
+        "subtotal_vs_usage_correlation": round(with_usage.stat.corr("subtotal", "usage_cost_usd"), 4),
+    }

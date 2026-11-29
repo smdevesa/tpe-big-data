@@ -15,58 +15,43 @@ Proyecto integrador de **72.80 Big Data** (ITBA, 2.º cuatrimestre 2026).
 |---|---|
 | Primera: diseño | [`docs/Primera-Entrega.pdf`](docs/Primera-Entrega.pdf) |
 | Segunda: implementación | [`docs/Segunda-Entrega.pdf`](docs/Segunda-Entrega.pdf) |
+| Final: documentación técnica | [`docs/Entrega-Final.pdf`](docs/Entrega-Final.pdf) |
 
 ## Arquitectura
 
-![Arquitectura implementada v2.0](docs/entrega2/img/arquitectura-v2.png)
+![Arquitectura final v3.0](docs/final/img/arquitectura-v3.png)
 
-Decisiones técnicas: [`DECISIONS.md`](DECISIONS.md).
+Siete fuentes CSV en batch y el stream de eventos en Structured Streaming, de Landing a Bronze, Silver y Gold en Parquet. Cinco marts Gold se publican en Cassandra y responden las cinco consultas de la consigna. Decisiones: [`DECISIONS.md`](DECISIONS.md). Arquitectura, diccionario de datos, serving, calidad, gobierno y linaje: [`docs/Entrega-Final.pdf`](docs/Entrega-Final.pdf).
 
-## Quickstart (Google Colab)
+## Requisitos y versiones
+
+| Componente | Versión |
+|---|---|
+| Python | 3.13 |
+| Java | 17 (Colab) o 21 (local) |
+| PySpark | 4.2.1 |
+| Cassandra | 5.0.4 |
+| `cassandra-driver` | 3.30.1 |
+| pytest | 8.3.3 |
+
+## Quickstart en Google Colab
 
 1. Abrir [`notebooks/pipeline_colab.ipynb`](https://colab.research.google.com/github/smdevesa/tpe-big-data/blob/main/notebooks/pipeline_colab.ipynb) en Colab.
 2. *Entorno de ejecución → Desconectar y borrar el entorno de ejecución*.
-3. *Entorno de ejecución → Ejecutar todas*.
+3. *Entorno de ejecución → Ejecutar todas*. Las dos corridas del pipeline tardan unos 6 minutos, más la instalación.
 
-El notebook instala Java 17, las dependencias y Cassandra 5.0.4 ([`infra/colab_setup.sh`](infra/colab_setup.sh)), corre `python -m src.pipeline idempotency`, muestra las consultas CQL, corre las pruebas y descarga la evidencia.
+El notebook instala Java 17, las dependencias y Cassandra 5.0.4 ([`infra/colab_setup.sh`](infra/colab_setup.sh)), corre `python -m src.pipeline idempotency`, muestra las consultas, corre las pruebas y descarga la evidencia.
 
 | Celda | Esperado |
 |---|---|
 | Setup | `Cassandra lista en N s` |
 | Pipeline | Las cinco etapas `ok` en las dos corridas e `idempotencia: ok` |
-| Consultas | Consulta 1: 6 filas; consulta 2: 3 filas |
-| Pruebas | `69 passed` |
+| Consultas | 5 consultas con 6, 3, 30, 3 y 5 filas |
+| Pruebas | `91 passed` |
 
-## Resultados
+Para la defensa: [`notebooks/demo_colab.ipynb`](https://colab.research.google.com/github/smdevesa/tpe-big-data/blob/main/notebooks/demo_colab.ipynb). Se ejecuta completo antes de la llamada y después solo las celdas *En vivo*.
 
-| Etapa | Resultado |
-|---|---|
-| Bronze batch | `customers_orgs` 80, `users` 800, `resources` 400, `billing_monthly` 240 |
-| Bronze streaming | 43.200 eventos en 12 micro-lotes; 39.599 fuera de orden aceptados, 0 descartados |
-| Silver | 43.200 eventos; 0 rechazados; 211 costos anómalos en quarantine como `flagged` |
-| Gold | 11.050 filas; 147.433,98 USD; 134 días con costo anómalo |
-| Serving | 11.050 y 15.599 filas en Cassandra |
-| Idempotencia | Segunda corrida sin lecturas del stream y con las mismas medidas en todas las zonas |
-
-`(org_cvs4f8cg, 2025-08-17, networking)`: **4,8360 USD y 376 requests**. Evidencia en [`evidence/`](evidence/).
-
-## Comandos
-
-```bash
-python -m src.pipeline run                  # todas las etapas (--stage X o --from X)
-python -m src.pipeline reset                # borra zonas derivadas, checkpoints y keyspace
-python -m src.pipeline idempotency          # reset + dos corridas + comparación
-python -m pytest -q tests
-```
-
-| Tema | Detalle |
-|---|---|
-| Configuración | Variables de entorno con default: [`config/`](config/) |
-| Logs | Un `run.log` por corrida; logs de Spark filtrados con [`infra/log4j2.properties`](infra/log4j2.properties) |
-| Errores | Una etapa que falla queda `failed` en su JSON con el error y corta la corrida |
-| Pruebas | 69 pruebas de lógica de negocio: [`tests/`](tests/) |
-
-## Ejecución local
+## Instalación local
 
 Requiere Python 3.13, Java 17 o 21 y Docker.
 
@@ -76,8 +61,49 @@ source .venv/bin/activate
 pip install -r requirements.txt
 docker run -d --name tpe-cassandra -p 9042:9042 -e MAX_HEAP_SIZE=1G -e HEAP_NEWSIZE=256M cassandra:5.0.4
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
-python -m src.pipeline idempotency
 ```
+
+## Configuración
+
+Todo tiene un default relativo al repositorio, así que no hace falta definir nada. Las variables opcionales están en [`config/.env.example`](config/.env.example): rutas del Data Lake y de la evidencia, `SPARK_MASTER`, `SPARK_SHUFFLE_PARTITIONS`, watermark, archivos por micro-lote, host y keyspace de Cassandra.
+
+## Ejecución
+
+```bash
+python -m src.pipeline run                  # todas las etapas
+python -m src.pipeline run --stage gold     # una etapa (o --from gold: desde esa etapa)
+python -m src.pipeline idempotency          # reset + dos corridas + comparación
+```
+
+Cada corrida deja en `evidence/final/` un JSON por etapa, `run.log` y `cql_results.txt` con las cinco consultas. Una etapa que falla queda `failed` en su JSON con el error y corta la corrida.
+
+## Pruebas
+
+```bash
+python -m pytest -q tests
+```
+
+91 pruebas de lógica de negocio: casts, quarantine, deduplicación, watermark, reglas de calidad, conversión de moneda, marts, anomalías, rankings e idempotencia ([`tests/`](tests/)).
+
+## Limpieza
+
+```bash
+python -m src.pipeline reset
+```
+
+Borra Bronze, Silver, Gold, quarantine, checkpoints y el keyspace de Cassandra. Landing no se toca: `reset` se niega a borrar una carpeta que la contenga.
+
+## Solución de problemas
+
+| Síntoma | Causa y solución |
+|---|---|
+| `NoHostAvailable` o `Cassandra no responde en 127.0.0.1` | El contenedor todavía arranca: tarda unos 30 s. Ver `docker logs tpe-cassandra`. |
+| `JAVA_HOME is not set` o `java: command not found` | Spark necesita Java 17 o 21: `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` |
+| `Python in worker has different version` | El worker de Spark tomó otro Python. Correr con el Python del venv; `src/spark.py` fija `PYSPARK_PYTHON` a ese intérprete. |
+| `NullPointerException` en `executor-heartbeater` en Colab | Ruido interno de Spark: no afecta el resultado. |
+| `idempotencia: failed` con `stream_read_nothing_new: false` | Se borró el checkpoint entre corridas. Volver a correr `idempotency`, que empieza con `reset`. |
+| La evidencia oficial cambió después de una prueba | `EVIDENCE_DIR=/otra/carpeta python -m src.pipeline …` escribe la evidencia en otra carpeta. |
+| Colab queda con un estado viejo | *Desconectar y borrar el entorno de ejecución* y *Ejecutar todas*. |
 
 ## Estructura
 
@@ -86,9 +112,9 @@ python -m src.pipeline idempotency
 | [`src/`](src/) | Pipeline: una etapa por zona |
 | [`tests/`](tests/) | Pruebas |
 | [`infra/`](infra/) | Setup de Colab y Cassandra, CQL, logs de Spark |
-| [`notebooks/`](notebooks/) | Ejecución en Colab y exploración de la primera entrega |
+| [`notebooks/`](notebooks/) | Ejecución y demo en Colab; exploración de la primera entrega |
 | [`datalake/landing/`](datalake/landing/) | Datos provistos (inmutables) |
-| [`evidence/`](evidence/) | Evidencia de ejecución |
+| [`evidence/`](evidence/) | Evidencia de ejecución de cada entrega |
 | [`docs/`](docs/) | Consigna y entregas (Markdown y PDF) |
 | [`config/`](config/) | Variables de entorno |
 | [`tools/docs/`](tools/docs/) | Compilación de las entregas a PDF |

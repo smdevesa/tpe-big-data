@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from src.gold.usage import build_mart, daily_usage, flag_cost_anomalies
+from src.gold.usage import anomalies_by_threshold, build_mart, daily_usage, flag_cost_anomalies
 
 SILVER_SCHEMA = (
     "event_date date, org_id string, org_name string, plan_tier string, service string, "
@@ -132,3 +132,12 @@ def test_mart_keeps_grain_and_processing_time(silver):
 
     assert mart.groupBy("usage_date", "org_id", "service").count().filter("count > 1").count() == 0
     assert {row["processed_at"] for row in mart.collect()} == {processed_at}
+
+
+def test_threshold_sensitivity_counts_scored_days_above_each_threshold(spark):
+    mart = spark.createDataFrame([(5.0,), (-3.7,), (3.2,), (1.0,), (None,)], "cost_robust_z double")
+
+    rows = anomalies_by_threshold(mart, thresholds=(3.0, 3.5, 4.0))
+
+    assert [(row["threshold"], row["anomalies"]) for row in rows] == [(3.0, 3), (3.5, 2), (4.0, 1)]
+    assert rows[1]["pct_of_scored_days"] == 50.0

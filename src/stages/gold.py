@@ -6,10 +6,10 @@ from pyspark.sql import functions as F
 
 from src import config
 from src.gold.marts import (
-    ANOMALY_GRAIN, GENAI_GRAIN, REVENUE_GRAIN, TICKETS_GRAIN, cost_anomaly_mart, genai_tokens_by_org_date,
+    ANOMALY_GRAIN, GENAI_GRAIN, REVENUE_GRAIN, TICKETS_GRAIN, billing_profile, cost_anomaly_mart, genai_tokens_by_org_date,
     revenue_by_org_month, tickets_by_org_date,
 )
-from src.gold.usage import ANOMALY_THRESHOLD, DECIMALS, GRAIN, build_mart
+from src.gold.usage import ANOMALY_THRESHOLD, DECIMALS, GRAIN, anomalies_by_threshold, build_mart
 from src.spark import get_spark
 
 log = logging.getLogger(__name__)
@@ -154,10 +154,19 @@ def _domain_marts(spark, record, usage, processed_at):
             },
         ),
     }
-    return {
+    published = {
         name: _publish(record, name, df.withColumn("processed_at", stamp), grain, checks, partition_by)
         for name, (df, grain, partition_by, checks) in marts.items()
     }
+    profile = billing_profile(billing, usage)
+    published["revenue_by_org_month"]["billing_profile"] = profile
+    log.info(
+        "facturación: %s | %d orgs con más de una moneda | %d facturas sin uso | correlación subtotal-uso %.2f",
+        ", ".join(f"{currency} {p['invoices']} facturas, {p['total_before_fx']} -> {p['revenue_usd']} USD"
+                  for currency, p in sorted(profile["by_currency"].items())),
+        profile["orgs_with_several_currencies"], profile["invoices_without_usage"], profile["subtotal_vs_usage_correlation"],
+    )
+    return published
 
 
 def run(record):
@@ -176,6 +185,7 @@ def run(record):
 
     series, days_per_series = _series_profile(mart)
     anomalies, top = _anomalies(mart)
+    sensitivity = anomalies_by_threshold(mart)
     example = _example(mart)
     orgs = mart.select("org_id").distinct().count()
     sample = _as_json(mart.orderBy(*GRAIN).limit(SAMPLE_ROWS).drop("processed_at"))
@@ -191,6 +201,10 @@ def run(record):
     log.info(
         "anomalías de costo (|z| > %.1f): %d días (%d altos, %d bajos), %d series sin referencia",
         ANOMALY_THRESHOLD, anomalies["total"], anomalies["high"], anomalies["low"], anomalies["series_without_reference"],
+    )
+    log.info(
+        "sensibilidad del umbral: %s",
+        ", ".join(f"|z| > {row['threshold']}: {row['anomalies']} ({row['pct_of_scored_days']} %)" for row in sensitivity),
     )
     if example:
         log.info(
@@ -212,6 +226,7 @@ def run(record):
         "processed_at": processed_at.isoformat(),
         "reconciliation": reconciliation,
         "anomalies": anomalies,
+        "threshold_sensitivity": sensitivity,
         "top_anomalies": top,
         "example": example,
         "sample": sample,

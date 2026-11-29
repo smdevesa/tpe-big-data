@@ -12,7 +12,7 @@ QUARANTINE = DATALAKE / "quarantine"
 CHECKPOINTS = DATALAKE / "_checkpoints"
 DERIVED_ZONES = (BRONZE, SILVER, GOLD, QUARANTINE, CHECKPOINTS)
 
-EVIDENCE = Path(os.environ.get("EVIDENCE_DIR") or ROOT / "evidence" / "e2")
+EVIDENCE = Path(os.environ.get("EVIDENCE_DIR") or ROOT / "evidence" / "final")
 RUN_LOG = EVIDENCE / "run.log"
 LOG_LEVEL = os.environ.get("LOG_LEVEL") or "INFO"
 

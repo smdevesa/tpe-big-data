@@ -5,6 +5,10 @@ from pyspark.sql import functions as F
 
 from src import config
 from src.bronze.sources import INGEST_DATE
+from src.silver.batch import (
+    BILLING_FLAGS, MARKETING_FLAGS, NPS_FLAGS, TICKET_FLAGS, USER_FLAGS, conform_billing, conform_marketing_touches,
+    conform_nps_surveys, conform_support_tickets, conform_users,
+)
 from src.silver.events import FLAGS, METRIC_FEATURES, to_silver
 from src.silver.masters import conform_resources, latest_snapshot
 from src.silver.quality import REJECTION_REASONS
@@ -88,6 +92,50 @@ def _samples(result, rules):
     return {"rejected": rejected, "flagged": flagged}, by_flag
 
 
+def _bronze(spark, name):
+    return spark.read.parquet(str(config.BRONZE / name))
+
+
+def _write_batch_table(record, name, df, flags, rejected=None, partition_by=None):
+    path = config.SILVER / name
+    df = df.cache()
+    _write(df, path, partition_by)
+    rows = df.count()
+    record.output(path, rows)
+    counts = df.agg(*[F.count_if(flag).alias(flag) for flag in flags]).first().asDict()
+    info = {"rows": rows, "flags": counts}
+
+    if rejected is not None:
+        quarantine_path = config.QUARANTINE / f"silver_{name}"
+        rejected_rows = rejected.count()
+        _write(rejected.coalesce(1), quarantine_path)
+        record.output(quarantine_path, rejected_rows)
+        info["rejected"] = rejected_rows
+        if rejected_rows:
+            log.warning("%s: %d filas a quarantine", name, rejected_rows)
+
+    log.info("%s: %d filas en Silver | %s", name, rows, ", ".join(f"{flag}={count}" for flag, count in counts.items()))
+    df.unpersist()
+    return info
+
+
+def _conform_batch_sources(spark, record):
+    tickets = conform_support_tickets(_bronze(spark, "support_tickets"))
+    tables = {
+        "support_tickets": (tickets.rows, TICKET_FLAGS, tickets.rejected, None),
+        "billing_monthly": (conform_billing(_bronze(spark, "billing_monthly")), BILLING_FLAGS, None, "month"),
+        "users": (conform_users(_bronze(spark, "users")), USER_FLAGS, None, None),
+        "nps_surveys": (conform_nps_surveys(_bronze(spark, "nps_surveys")), NPS_FLAGS, None, None),
+        "marketing_touches": (conform_marketing_touches(_bronze(spark, "marketing_touches")), MARKETING_FLAGS, None, None),
+    }
+    for name in tables:
+        record.input(config.BRONZE / name)
+    return {
+        name: _write_batch_table(record, name, df, flags, rejected, partition_by)
+        for name, (df, flags, rejected, partition_by) in tables.items()
+    }
+
+
 def run(record):
     spark = get_spark()
     customers = latest_snapshot(spark.read.parquet(str(config.BRONZE / "customers_orgs")))
@@ -147,7 +195,10 @@ def run(record):
     )
     result.checked.unpersist()
 
+    batch_tables = _conform_batch_sources(spark, record)
+
     record.extra.update({
+        "batch_tables": batch_tables,
         "bronze_rows": bronze_rows,
         "silver_rows": silver_rows,
         "rejected_rows": rejected_rows,

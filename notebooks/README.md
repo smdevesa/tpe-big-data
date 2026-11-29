@@ -2,7 +2,7 @@
 
 | Notebook | Contenido |
 |---|---|
-| `e2_pipeline_colab.ipynb` | Ejecución del pipeline en Google Colab |
+| `pipeline_colab.ipynb` | Ejecución del pipeline en Google Colab |
 | `e1/01_exploracion_maestros.ipynb` | Exploración de los maestros (primera entrega) |
 | `e1/02_exploracion_eventos.ipynb` | Exploración de los eventos (primera entrega) |
 

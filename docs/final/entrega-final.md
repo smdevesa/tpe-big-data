@@ -62,11 +62,11 @@ Diego Mosquera Uzcaregui
 
 | Etapa | Qué hace | Corrida en Colab |
 |---|---|---:|
-| Bronze batch | 7 CSV, esquema explícito, `try_cast`, deduplicación por clave | 68 s |
-| Bronze streaming | 120 archivos en 12 micro-lotes, watermark de 61 días, deduplicación por `event_id`, checkpoint | 56 s |
-| Silver | Reglas, flags, joins y features de eventos; conformación de las otras 5 fuentes | 39 s |
-| Gold | 5 marts con chequeo de grano y conciliación | 26 s |
-| Serving | Carga de 5 tablas en Cassandra y 5 consultas | 46 s |
+| Bronze batch | 7 CSV, esquema explícito, `try_cast`, deduplicación por clave | 72 s |
+| Bronze streaming | 120 archivos en 12 micro-lotes, watermark de 61 días, deduplicación por `event_id`, checkpoint | 58 s |
+| Silver | Reglas, flags, joins y features de eventos; conformación de las otras 5 fuentes | 41 s |
+| Gold | 5 marts con chequeo de grano y conciliación | 29 s |
+| Serving | Carga de 5 tablas en Cassandra y 5 consultas | 36 s |
 
 Un solo comando corre todo: `python -m src.pipeline run`. `reset` borra las zonas derivadas, los checkpoints y el keyspace, sin tocar Landing.
 
@@ -76,7 +76,7 @@ Un solo comando corre todo: `python -m src.pipeline run`. `reset` borra las zona
 
 | Qué crece | Qué lo absorbe | Hoy |
 |---|---|---|
-| Archivos de eventos | `maxFilesPerTrigger` fija el tamaño del micro-lote; el checkpoint procesa solo lo nuevo | 10 archivos por lote; corrida 2: 0 filas en 8 s |
+| Archivos de eventos | `maxFilesPerTrigger` fija el tamaño del micro-lote; el checkpoint procesa solo lo nuevo | 10 archivos por lote; corrida 2: 0 filas en 10 s |
 | Días de historia | Partición por `event_date` y `usage_date` | 60 particiones de eventos; Bronze de eventos ocupa 7,2 MB |
 | Paralelismo de Spark | `SPARK_MASTER` y `SPARK_SHUFFLE_PARTITIONS` por variable de entorno | `local[*]`, 8 particiones |
 | Particiones de Cassandra | Una partición por consulta, acotada por diseño | Máximo por partición: 1 fila por día (`usage`, `genai`, `support_daily`), 1 por mes (revenue), 6 servicios (top-N) |

@@ -1,0 +1,553 @@
+{
+  "stage": "serving",
+  "started_at": "2026-11-29T03:35:55+00:00",
+  "status": "ok",
+  "duration_s": 21.4,
+  "error": null,
+  "inputs": [
+    {
+      "path": "datalake/gold/org_daily_usage_by_service",
+      "rows": 11050,
+      "files": 60,
+      "bytes": 1060624
+    },
+    {
+      "path": "datalake/gold/tickets_by_org_date",
+      "rows": null,
+      "files": 8,
+      "bytes": 36806
+    },
+    {
+      "path": "datalake/gold/revenue_by_org_month",
+      "rows": null,
+      "files": 24,
+      "bytes": 100985
+    },
+    {
+      "path": "datalake/gold/genai_tokens_by_org_date",
+      "rows": null,
+      "files": 8,
+      "bytes": 40674
+    }
+  ],
+  "outputs": [
+    {
+      "path": "evidence/final/corrida_2/cql_results.txt",
+      "rows": null,
+      "files": 1,
+      "bytes": 7696
+    }
+  ],
+  "extra": {
+    "cassandra_version": "5.0.4",
+    "keyspace": "cloud_analytics",
+    "tables": {
+      "usage_by_org_service_day": {
+        "rows_source": 11050,
+        "rows_cassandra": 11050,
+        "load_seconds": 6.09
+      },
+      "top_services_14d": {
+        "rows_source": 15599,
+        "rows_cassandra": 15599,
+        "load_seconds": 8.97
+      },
+      "support_daily": {
+        "rows_source": 115,
+        "rows_cassandra": 115,
+        "load_seconds": 0.57
+      },
+      "revenue_by_org_month": {
+        "rows_source": 240,
+        "rows_cassandra": 240,
+        "load_seconds": 0.45
+      },
+      "genai_tokens_by_org_day": {
+        "rows_source": 848,
+        "rows_cassandra": 848,
+        "load_seconds": 0.57
+      }
+    },
+    "window_days": 14,
+    "latest_usage_date": "2025-08-31",
+    "support_window_days": 30,
+    "latest_ticket_date": "2025-08-31",
+    "queries": [
+      {
+        "name": "Consulta 1: costos y requests diarios por organización y servicio en un rango de fechas.",
+        "cql": "SELECT usage_date, daily_cost_usd, requests, events, events_missing_value, is_cost_anomaly, cost_robust_z FROM cloud_analytics.usage_by_org_service_day WHERE org_id = ? AND service = ? AND usage_date >= ? AND usage_date <= ?",
+        "params": [
+          "org_cvs4f8cg",
+          "networking",
+          "2025-08-11",
+          "2025-08-17"
+        ],
+        "rows": [
+          {
+            "usage_date": "2025-08-17",
+            "daily_cost_usd": 4.836,
+            "requests": 376.0,
+            "events": 6,
+            "events_missing_value": 1,
+            "is_cost_anomaly": false,
+            "cost_robust_z": 0.9996
+          },
+          {
+            "usage_date": "2025-08-15",
+            "daily_cost_usd": 0.3375,
+            "requests": null,
+            "events": 3,
+            "events_missing_value": 0,
+            "is_cost_anomaly": false,
+            "cost_robust_z": -1.1779
+          },
+          {
+            "usage_date": "2025-08-14",
+            "daily_cost_usd": 2.8991,
+            "requests": 325.0,
+            "events": 6,
+            "events_missing_value": 0,
+            "is_cost_anomaly": false,
+            "cost_robust_z": 0.062
+          },
+          {
+            "usage_date": "2025-08-13",
+            "daily_cost_usd": 2.3951,
+            "requests": 238.0,
+            "events": 3,
+            "events_missing_value": 0,
+            "is_cost_anomaly": false,
+            "cost_robust_z": -0.182
+          },
+          {
+            "usage_date": "2025-08-12",
+            "daily_cost_usd": 1.3664,
+            "requests": 125.0,
+            "events": 3,
+            "events_missing_value": 0,
+            "is_cost_anomaly": false,
+            "cost_robust_z": -0.6799
+          },
+          {
+            "usage_date": "2025-08-11",
+            "daily_cost_usd": 0.3315,
+            "requests": null,
+            "events": 6,
+            "events_missing_value": 0,
+            "is_cost_anomaly": false,
+            "cost_robust_z": -1.1808
+          }
+        ],
+        "duration_ms": 8.5
+      },
+      {
+        "name": "Consulta 2: top-N servicios por costo acumulado en los últimos 14 días para una organización.",
+        "cql": "SELECT rank, service, cost_14d_usd, days_with_usage, window_start, as_of_date FROM cloud_analytics.top_services_14d WHERE org_id = ? AND as_of_date = ? LIMIT ?",
+        "params": [
+          "org_cvs4f8cg",
+          "2025-08-31",
+          3
+        ],
+        "rows": [
+          {
+            "rank": 1,
+            "service": "genai",
+            "cost_14d_usd": 137.0204,
+            "days_with_usage": 7,
+            "window_start": "2025-08-18",
+            "as_of_date": "2025-08-31"
+          },
+          {
+            "rank": 2,
+            "service": "analytics",
+            "cost_14d_usd": 85.8359,
+            "days_with_usage": 5,
+            "window_start": "2025-08-18",
+            "as_of_date": "2025-08-31"
+          },
+          {
+            "rank": 3,
+            "service": "compute",
+            "cost_14d_usd": 58.0855,
+            "days_with_usage": 6,
+            "window_start": "2025-08-18",
+            "as_of_date": "2025-08-31"
+          }
+        ],
+        "duration_ms": 7.5
+      },
+      {
+        "name": "Consulta 3: evolución de tickets críticos y tasa de SLA breach por día durante los últimos 30 días.",
+        "cql": "SELECT ticket_date, critical_tickets, critical_sla_breached, critical_sla_breach_rate, tickets, sla_breached, sla_breach_rate FROM cloud_analytics.support_daily WHERE scope = ? AND ticket_date >= ? AND ticket_date <= ?",
+        "params": [
+          "all",
+          "2025-08-02",
+          "2025-08-31"
+        ],
+        "rows": [
+          {
+            "ticket_date": "2025-08-31",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 9,
+            "sla_breached": 2,
+            "sla_breach_rate": 0.2222
+          },
+          {
+            "ticket_date": "2025-08-30",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 8,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.125
+          },
+          {
+            "ticket_date": "2025-08-29",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 5,
+            "sla_breached": 3,
+            "sla_breach_rate": 0.6
+          },
+          {
+            "ticket_date": "2025-08-28",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 8,
+            "sla_breached": 0,
+            "sla_breach_rate": 0.0
+          },
+          {
+            "ticket_date": "2025-08-27",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 5,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.2
+          },
+          {
+            "ticket_date": "2025-08-26",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 11,
+            "sla_breached": 0,
+            "sla_breach_rate": 0.0
+          },
+          {
+            "ticket_date": "2025-08-25",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 11,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.0909
+          },
+          {
+            "ticket_date": "2025-08-24",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 9,
+            "sla_breached": 2,
+            "sla_breach_rate": 0.2222
+          },
+          {
+            "ticket_date": "2025-08-23",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 9,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.1111
+          },
+          {
+            "ticket_date": "2025-08-22",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 4,
+            "sla_breached": 0,
+            "sla_breach_rate": 0.0
+          },
+          {
+            "ticket_date": "2025-08-21",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 10,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.1
+          },
+          {
+            "ticket_date": "2025-08-20",
+            "critical_tickets": 2,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 7,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.1429
+          },
+          {
+            "ticket_date": "2025-08-19",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 8,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.125
+          },
+          {
+            "ticket_date": "2025-08-18",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 8,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.125
+          },
+          {
+            "ticket_date": "2025-08-17",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 6,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.1667
+          },
+          {
+            "ticket_date": "2025-08-16",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 7,
+            "sla_breached": 0,
+            "sla_breach_rate": 0.0
+          },
+          {
+            "ticket_date": "2025-08-15",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 11,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.0909
+          },
+          {
+            "ticket_date": "2025-08-14",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 9,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.1111
+          },
+          {
+            "ticket_date": "2025-08-13",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 10,
+            "sla_breached": 2,
+            "sla_breach_rate": 0.2
+          },
+          {
+            "ticket_date": "2025-08-12",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 8,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.125
+          },
+          {
+            "ticket_date": "2025-08-11",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 12,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.0833
+          },
+          {
+            "ticket_date": "2025-08-10",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 9,
+            "sla_breached": 2,
+            "sla_breach_rate": 0.2222
+          },
+          {
+            "ticket_date": "2025-08-09",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 8,
+            "sla_breached": 2,
+            "sla_breach_rate": 0.25
+          },
+          {
+            "ticket_date": "2025-08-08",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 8,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.125
+          },
+          {
+            "ticket_date": "2025-08-07",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 7,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.1429
+          },
+          {
+            "ticket_date": "2025-08-06",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 2,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.5
+          },
+          {
+            "ticket_date": "2025-08-05",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 10,
+            "sla_breached": 0,
+            "sla_breach_rate": 0.0
+          },
+          {
+            "ticket_date": "2025-08-04",
+            "critical_tickets": 2,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 9,
+            "sla_breached": 0,
+            "sla_breach_rate": 0.0
+          },
+          {
+            "ticket_date": "2025-08-03",
+            "critical_tickets": 0,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": null,
+            "tickets": 12,
+            "sla_breached": 0,
+            "sla_breach_rate": 0.0
+          },
+          {
+            "ticket_date": "2025-08-02",
+            "critical_tickets": 1,
+            "critical_sla_breached": 0,
+            "critical_sla_breach_rate": 0.0,
+            "tickets": 6,
+            "sla_breached": 1,
+            "sla_breach_rate": 0.1667
+          }
+        ],
+        "duration_ms": 10.8
+      },
+      {
+        "name": "Consulta 4: revenue mensual con créditos e impuestos aplicados, normalizado a USD.",
+        "cql": "SELECT month, currency, exchange_rate_applied, subtotal_usd, credits_usd, taxes_usd, revenue_usd, has_credit_note, fx_rate_corrected FROM cloud_analytics.revenue_by_org_month WHERE org_id = ?",
+        "params": [
+          "org_cvs4f8cg"
+        ],
+        "rows": [
+          {
+            "month": "2025-08-01",
+            "currency": "USD",
+            "exchange_rate_applied": "1.000000",
+            "subtotal_usd": "498.91",
+            "credits_usd": "40.44",
+            "taxes_usd": "104.77",
+            "revenue_usd": "563.24",
+            "has_credit_note": false,
+            "fx_rate_corrected": true
+          },
+          {
+            "month": "2025-07-01",
+            "currency": "EUR",
+            "exchange_rate_applied": "1.136370",
+            "subtotal_usd": "321.90",
+            "credits_usd": "0.00",
+            "taxes_usd": "67.60",
+            "revenue_usd": "389.50",
+            "has_credit_note": false,
+            "fx_rate_corrected": false
+          },
+          {
+            "month": "2025-06-01",
+            "currency": "USD",
+            "exchange_rate_applied": "1.000000",
+            "subtotal_usd": "730.70",
+            "credits_usd": "70.88",
+            "taxes_usd": "153.45",
+            "revenue_usd": "813.27",
+            "has_credit_note": false,
+            "fx_rate_corrected": true
+          }
+        ],
+        "duration_ms": 4.5
+      },
+      {
+        "name": "Consulta 5: tokens GenAI y costo estimado por día, cuando existan.",
+        "cql": "SELECT usage_date, genai_tokens, genai_cost_usd, cost_per_1k_tokens, events FROM cloud_analytics.genai_tokens_by_org_day WHERE org_id = ? AND usage_date >= ? AND usage_date <= ?",
+        "params": [
+          "org_cvs4f8cg",
+          "2025-08-11",
+          "2025-08-17"
+        ],
+        "rows": [
+          {
+            "usage_date": "2025-08-17",
+            "genai_tokens": 2056,
+            "genai_cost_usd": 15.4499,
+            "cost_per_1k_tokens": 7.514543,
+            "events": 3
+          },
+          {
+            "usage_date": "2025-08-15",
+            "genai_tokens": 1472,
+            "genai_cost_usd": 30.5647,
+            "cost_per_1k_tokens": 20.764062,
+            "events": 3
+          },
+          {
+            "usage_date": "2025-08-14",
+            "genai_tokens": 931,
+            "genai_cost_usd": 33.7802,
+            "cost_per_1k_tokens": 36.283781,
+            "events": 3
+          },
+          {
+            "usage_date": "2025-08-13",
+            "genai_tokens": 2685,
+            "genai_cost_usd": 16.0233,
+            "cost_per_1k_tokens": 5.967709,
+            "events": 3
+          },
+          {
+            "usage_date": "2025-08-12",
+            "genai_tokens": 2629,
+            "genai_cost_usd": 28.3652,
+            "cost_per_1k_tokens": 10.78935,
+            "events": 3
+          }
+        ],
+        "duration_ms": 7.5
+      }
+    ]
+  }
+}

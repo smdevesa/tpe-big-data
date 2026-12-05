@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import date, timedelta
 
 from pyspark.sql import functions as F
@@ -11,6 +12,22 @@ from src.spark import get_spark
 from src.stages.serving import format_results, run_query
 
 SAMPLE_ROWS = 5
+STAGE_START = re.compile(r"etapa (\w+): inicio")
+STAGE_RESULT = re.compile(
+    r"landing -> |archivos, |bronze -> |filas en Silver|filas \(|filas \| concilia|anomalías de costo|en Cassandra|Consulta \d"
+)
+
+
+def pipeline_summary(run_log=config.EVIDENCE / "corrida_1" / "run.log"):
+    lines = []
+    for line in run_log.read_text(encoding="utf-8").splitlines():
+        message = line.split("|", 3)[-1].strip()
+        started = STAGE_START.search(message)
+        if started:
+            lines.append(f"\n{started.group(1)}")
+        elif STAGE_RESULT.search(message):
+            lines.append(f"  {message}")
+    return "\n".join(lines).strip()
 
 
 def runs_comparison(evidence_dir=config.EVIDENCE):

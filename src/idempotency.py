@@ -2,9 +2,19 @@ from pyspark.sql import functions as F
 
 from src import config
 from src.bronze.sources import BATCH_SOURCES, INGEST_DATE
+from src.gold.marts import ANOMALY_GRAIN, GENAI_GRAIN, REVENUE_GRAIN, TICKETS_GRAIN
 
-CASSANDRA_TABLES = ("usage_by_org_service_day", "top_services_14d")
+CASSANDRA_TABLES = (
+    "usage_by_org_service_day", "top_services_14d", "support_daily", "revenue_by_org_month", "genai_tokens_by_org_day",
+)
 GOLD_KEY = ("usage_date", "org_id", "service")
+SILVER_BATCH_TABLES = ("support_tickets", "billing_monthly", "users", "nps_surveys", "marketing_touches")
+GOLD_MARTS = {
+    "revenue_by_org_month": (REVENUE_GRAIN, "revenue_usd"),
+    "tickets_by_org_date": (TICKETS_GRAIN, "tickets"),
+    "genai_tokens_by_org_date": (GENAI_GRAIN, "genai_tokens"),
+    "cost_anomaly_mart": (ANOMALY_GRAIN, "daily_cost_usd"),
+}
 
 
 def _read(spark, path):
@@ -46,6 +56,14 @@ def snapshot(spark, session):
         F.round(F.sum("daily_cost_usd"), 2).alias("cost_usd"),
         F.round(F.sum("requests"), 2).alias("requests"),
     ).first().asDict()
+    for table in SILVER_BATCH_TABLES:
+        measures[f"silver.{table}"] = {"rows": _read(spark, config.SILVER / table).count()}
+    for mart, (grain, measure) in GOLD_MARTS.items():
+        measures[f"gold.{mart}"] = _read(spark, config.GOLD / mart).agg(
+            F.count("*").alias("rows"),
+            F.count_distinct(*grain).alias("distinct_keys"),
+            F.round(F.sum(measure).cast("double"), 2).alias(measure),
+        ).first().asDict()
     for table in CASSANDRA_TABLES:
         count = session.execute(f"SELECT COUNT(*) FROM {config.CASSANDRA_KEYSPACE}.{table}").one()[0]
         measures[f"cassandra.{table}"] = {"rows": count}

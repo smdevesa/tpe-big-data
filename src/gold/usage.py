@@ -9,6 +9,7 @@ DECIMALS = 4
 ANOMALY_THRESHOLD = 3.5
 MAD_SCALE = 0.6745
 MIN_SERIES_DAYS = 7
+SENSITIVITY_THRESHOLDS = (3.0, 3.5, 4.0)
 
 
 def daily_usage(silver: DataFrame) -> DataFrame:
@@ -45,3 +46,19 @@ def flag_cost_anomalies(daily: DataFrame) -> DataFrame:
 
 def build_mart(silver: DataFrame, processed_at) -> DataFrame:
     return flag_cost_anomalies(daily_usage(silver)).withColumn("processed_at", F.lit(processed_at).cast("timestamp"))
+
+
+def anomalies_by_threshold(mart: DataFrame, thresholds=SENSITIVITY_THRESHOLDS) -> list[dict]:
+    z = F.abs("cost_robust_z")
+    row = mart.agg(
+        F.count("cost_robust_z").alias("scored"),
+        *[F.count_if(z > threshold).alias(f"above_{index}") for index, threshold in enumerate(thresholds)],
+    ).first()
+    return [
+        {
+            "threshold": threshold,
+            "anomalies": row[f"above_{index}"],
+            "pct_of_scored_days": round(100 * row[f"above_{index}"] / row["scored"], 2) if row["scored"] else None,
+        }
+        for index, threshold in enumerate(thresholds)
+    ]

@@ -1,0 +1,480 @@
+{
+  "stage": "bronze_batch",
+  "started_at": "2026-11-29T03:30:19+00:00",
+  "status": "ok",
+  "duration_s": 71.93,
+  "error": null,
+  "inputs": [
+    {
+      "path": "datalake/landing/customers_orgs.csv",
+      "rows": 80,
+      "files": 1,
+      "bytes": 7746
+    },
+    {
+      "path": "datalake/landing/users.csv",
+      "rows": 800,
+      "files": 1,
+      "bytes": 70683
+    },
+    {
+      "path": "datalake/landing/resources.csv",
+      "rows": 400,
+      "files": 1,
+      "bytes": 36703
+    },
+    {
+      "path": "datalake/landing/billing_monthly.csv",
+      "rows": 240,
+      "files": 1,
+      "bytes": 15854
+    },
+    {
+      "path": "datalake/landing/support_tickets.csv",
+      "rows": 1000,
+      "files": 1,
+      "bytes": 70945
+    },
+    {
+      "path": "datalake/landing/marketing_touches.csv",
+      "rows": 1500,
+      "files": 1,
+      "bytes": 101998
+    },
+    {
+      "path": "datalake/landing/nps_surveys.csv",
+      "rows": 92,
+      "files": 1,
+      "bytes": 3977
+    }
+  ],
+  "outputs": [
+    {
+      "path": "datalake/bronze/customers_orgs",
+      "rows": 80,
+      "files": 1,
+      "bytes": 6681
+    },
+    {
+      "path": "datalake/quarantine/bronze_customers_orgs",
+      "rows": 0,
+      "exists": false
+    },
+    {
+      "path": "datalake/bronze/users",
+      "rows": 800,
+      "files": 1,
+      "bytes": 23593
+    },
+    {
+      "path": "datalake/quarantine/bronze_users",
+      "rows": 0,
+      "exists": false
+    },
+    {
+      "path": "datalake/bronze/resources",
+      "rows": 400,
+      "files": 1,
+      "bytes": 11669
+    },
+    {
+      "path": "datalake/quarantine/bronze_resources",
+      "rows": 0,
+      "exists": false
+    },
+    {
+      "path": "datalake/bronze/billing_monthly",
+      "rows": 240,
+      "files": 3,
+      "bytes": 17839
+    },
+    {
+      "path": "datalake/quarantine/bronze_billing_monthly",
+      "rows": 0,
+      "exists": false
+    },
+    {
+      "path": "datalake/bronze/support_tickets",
+      "rows": 1000,
+      "files": 1,
+      "bytes": 18815
+    },
+    {
+      "path": "datalake/quarantine/bronze_support_tickets",
+      "rows": 0,
+      "exists": false
+    },
+    {
+      "path": "datalake/bronze/marketing_touches",
+      "rows": 1500,
+      "files": 1,
+      "bytes": 22931
+    },
+    {
+      "path": "datalake/quarantine/bronze_marketing_touches",
+      "rows": 0,
+      "exists": false
+    },
+    {
+      "path": "datalake/bronze/nps_surveys",
+      "rows": 92,
+      "files": 1,
+      "bytes": 3572
+    },
+    {
+      "path": "datalake/quarantine/bronze_nps_surveys",
+      "rows": 0,
+      "exists": false
+    }
+  ],
+  "extra": {
+    "ingest_ts": "2026-11-29T03:30:34+00:00",
+    "customers_orgs": {
+      "landing_rows": 80,
+      "bronze_rows": 80,
+      "quarantine_rows": 0,
+      "exact_duplicates": 0,
+      "quarantine_by_reason": {},
+      "partitions": [
+        "ingest_date=2026-11-29"
+      ],
+      "schema": "struct<org_id:string,org_name:string,industry:string,hq_region:string,plan_tier:string,is_enterprise:boolean,signup_date:date,sales_rep:string,lifecycle_stage:string,marketing_source:string,nps_score:double,source_file:string,ingest_ts:timestamp,ingest_date:date>",
+      "sample": [
+        {
+          "org_id": "org_0lvsnujz",
+          "org_name": "Nova Cloud 45",
+          "industry": "Retail",
+          "hq_region": "us-east",
+          "plan_tier": "standard",
+          "is_enterprise": false,
+          "signup_date": "2025-05-19",
+          "sales_rep": "rep_e",
+          "lifecycle_stage": "prospect",
+          "marketing_source": "event",
+          "nps_score": -1.0,
+          "source_file": "landing/customers_orgs.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "org_id": "org_0lzjjege",
+          "org_name": "Alpha Cloud 77",
+          "industry": "Media",
+          "hq_region": "eu-west",
+          "plan_tier": "standard",
+          "is_enterprise": false,
+          "signup_date": "2025-07-02",
+          "sales_rep": "rep_e",
+          "lifecycle_stage": "active",
+          "marketing_source": "referral",
+          "nps_score": -7.0,
+          "source_file": "landing/customers_orgs.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "org_id": "org_1n13jcat",
+          "org_name": "Nimbus Tech 64",
+          "industry": "Healthcare",
+          "hq_region": "us-east",
+          "plan_tier": "free",
+          "is_enterprise": true,
+          "signup_date": "2025-07-02",
+          "sales_rep": "rep_a",
+          "lifecycle_stage": "active",
+          "marketing_source": "event",
+          "nps_score": 34.0,
+          "source_file": "landing/customers_orgs.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        }
+      ]
+    },
+    "users": {
+      "landing_rows": 800,
+      "bronze_rows": 800,
+      "quarantine_rows": 0,
+      "exact_duplicates": 0,
+      "quarantine_by_reason": {},
+      "partitions": [
+        "ingest_date=2026-11-29"
+      ],
+      "schema": "struct<user_id:string,org_id:string,email:string,role:string,active:boolean,created_at:date,last_login:date,source_file:string,ingest_ts:timestamp,ingest_date:date>",
+      "sample": [
+        {
+          "user_id": "user_01nouhtc",
+          "org_id": "org_1swjckjl",
+          "email": "user_01nouhtc@example.com",
+          "role": "developer",
+          "active": true,
+          "created_at": "2025-07-12",
+          "last_login": "2025-06-05",
+          "source_file": "landing/users.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "user_id": "user_0224wk0y",
+          "org_id": "org_trp0j43d",
+          "email": "user_0224wk0y@example.com",
+          "role": "admin",
+          "active": true,
+          "created_at": "2025-06-17",
+          "last_login": "2025-07-29",
+          "source_file": "landing/users.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "user_id": "user_049enulq",
+          "org_id": "org_253j2d54",
+          "email": "user_049enulq@example.com",
+          "role": "developer",
+          "active": true,
+          "created_at": "2025-05-30",
+          "last_login": "2025-07-23",
+          "source_file": "landing/users.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        }
+      ]
+    },
+    "resources": {
+      "landing_rows": 400,
+      "bronze_rows": 400,
+      "quarantine_rows": 0,
+      "exact_duplicates": 0,
+      "quarantine_by_reason": {},
+      "partitions": [
+        "ingest_date=2026-11-29"
+      ],
+      "schema": "struct<resource_id:string,org_id:string,service:string,region:string,created_at:date,state:string,tags_json:string,source_file:string,ingest_ts:timestamp,ingest_date:date>",
+      "sample": [
+        {
+          "resource_id": "res_00v3sfav",
+          "org_id": "org_pht0hl9x",
+          "service": "analytics",
+          "region": "us-east",
+          "created_at": "2025-07-07",
+          "state": "stopped",
+          "tags_json": "[\"backup:daily\", \"env:dev\"]",
+          "source_file": "landing/resources.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "resource_id": "res_019ydq3n",
+          "org_id": "org_53lc58dr",
+          "service": "analytics",
+          "region": "ap-northeast",
+          "created_at": "2025-06-26",
+          "state": "running",
+          "tags_json": "[\"backup:daily\"]",
+          "source_file": "landing/resources.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "resource_id": "res_02grxpud",
+          "org_id": "org_pseimvih",
+          "service": "storage",
+          "region": "us-west",
+          "created_at": "2025-05-12",
+          "state": "stopped",
+          "tags_json": "[\"team:ml\"]",
+          "source_file": "landing/resources.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        }
+      ]
+    },
+    "billing_monthly": {
+      "landing_rows": 240,
+      "bronze_rows": 240,
+      "quarantine_rows": 0,
+      "exact_duplicates": 0,
+      "quarantine_by_reason": {},
+      "partitions": [
+        "month=2025-06-01",
+        "month=2025-07-01",
+        "month=2025-08-01"
+      ],
+      "schema": "struct<invoice_id:string,org_id:string,month:date,subtotal:decimal(12,2),credits:decimal(12,2),taxes:decimal(12,2),currency:string,exchange_rate_to_usd:decimal(12,6),source_file:string,ingest_ts:timestamp>",
+      "sample": [
+        {
+          "invoice_id": "inv_03ivwack",
+          "org_id": "org_hv3a3zmf",
+          "month": "2025-06-01",
+          "subtotal": 350.32,
+          "taxes": 73.57,
+          "currency": "ARS",
+          "exchange_rate_to_usd": 0.00158,
+          "source_file": "landing/billing_monthly.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z"
+        },
+        {
+          "invoice_id": "inv_07uj4fqk",
+          "org_id": "org_1n13jcat",
+          "month": "2025-06-01",
+          "subtotal": 1079.91,
+          "credits": 2.3,
+          "taxes": 226.78,
+          "currency": "ARS",
+          "exchange_rate_to_usd": 0.00153,
+          "source_file": "landing/billing_monthly.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z"
+        },
+        {
+          "invoice_id": "inv_081i1ccm",
+          "org_id": "org_om5igqpk",
+          "month": "2025-08-01",
+          "subtotal": 1033.34,
+          "taxes": 217.0,
+          "currency": "USD",
+          "exchange_rate_to_usd": 0.9616,
+          "source_file": "landing/billing_monthly.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z"
+        }
+      ]
+    },
+    "support_tickets": {
+      "landing_rows": 1000,
+      "bronze_rows": 1000,
+      "quarantine_rows": 0,
+      "exact_duplicates": 0,
+      "quarantine_by_reason": {},
+      "partitions": [
+        "ingest_date=2026-11-29"
+      ],
+      "schema": "struct<ticket_id:string,org_id:string,category:string,severity:string,created_at:date,resolved_at:date,csat:double,sla_breached:boolean,source_file:string,ingest_ts:timestamp,ingest_date:date>",
+      "sample": [
+        {
+          "ticket_id": "tkt_01qcte9w",
+          "org_id": "org_cvs4f8cg",
+          "category": "usability",
+          "severity": "low",
+          "created_at": "2025-05-19",
+          "csat": 5.0,
+          "sla_breached": false,
+          "source_file": "landing/support_tickets.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "ticket_id": "tkt_01sosr2h",
+          "org_id": "org_axeqbnhl",
+          "category": "security",
+          "severity": "high",
+          "created_at": "2025-07-28",
+          "resolved_at": "2025-08-27",
+          "csat": 4.0,
+          "sla_breached": true,
+          "source_file": "landing/support_tickets.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "ticket_id": "tkt_02jyv6yj",
+          "org_id": "org_pac56t4u",
+          "category": "performance",
+          "severity": "low",
+          "created_at": "2025-08-28",
+          "resolved_at": "2025-09-06",
+          "csat": 5.0,
+          "sla_breached": false,
+          "source_file": "landing/support_tickets.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        }
+      ]
+    },
+    "marketing_touches": {
+      "landing_rows": 1500,
+      "bronze_rows": 1500,
+      "quarantine_rows": 0,
+      "exact_duplicates": 0,
+      "quarantine_by_reason": {},
+      "partitions": [
+        "ingest_date=2026-11-29"
+      ],
+      "schema": "struct<touch_id:string,org_id:string,campaign:string,channel:string,timestamp:date,clicked:boolean,converted:boolean,source_file:string,ingest_ts:timestamp,ingest_date:date>",
+      "sample": [
+        {
+          "touch_id": "mkt_00u1r54e",
+          "org_id": "org_pac56t4u",
+          "campaign": "genai_launch",
+          "channel": "ads",
+          "timestamp": "2025-07-20",
+          "clicked": true,
+          "converted": false,
+          "source_file": "landing/marketing_touches.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "touch_id": "mkt_02jz2kb6",
+          "org_id": "org_rixa11dp",
+          "campaign": "welcome",
+          "channel": "event",
+          "timestamp": "2025-07-22",
+          "clicked": true,
+          "converted": false,
+          "source_file": "landing/marketing_touches.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "touch_id": "mkt_02moyqj3",
+          "org_id": "org_cvs4f8cg",
+          "campaign": "webinar_finops",
+          "channel": "ads",
+          "timestamp": "2025-06-20",
+          "clicked": false,
+          "converted": true,
+          "source_file": "landing/marketing_touches.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        }
+      ]
+    },
+    "nps_surveys": {
+      "landing_rows": 92,
+      "bronze_rows": 92,
+      "quarantine_rows": 0,
+      "exact_duplicates": 0,
+      "quarantine_by_reason": {},
+      "partitions": [
+        "ingest_date=2026-11-29"
+      ],
+      "schema": "struct<org_id:string,survey_date:date,nps_score:double,comment:string,source_file:string,ingest_ts:timestamp,ingest_date:date>",
+      "sample": [
+        {
+          "org_id": "org_0lzjjege",
+          "survey_date": "2025-08-08",
+          "comment": "Stable but slow",
+          "source_file": "landing/nps_surveys.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "org_id": "org_1swjckjl",
+          "survey_date": "2025-06-03",
+          "nps_score": 13.0,
+          "comment": "Complex billing",
+          "source_file": "landing/nps_surveys.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        },
+        {
+          "org_id": "org_1swjckjl",
+          "survey_date": "2025-06-19",
+          "nps_score": 43.0,
+          "comment": "Too expensive",
+          "source_file": "landing/nps_surveys.csv",
+          "ingest_ts": "2026-11-29T03:30:34.000Z",
+          "ingest_date": "2026-11-29"
+        }
+      ]
+    }
+  }
+}

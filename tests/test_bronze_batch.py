@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from pyspark.sql import functions as F
 
-from src.bronze.sources import BILLING_MONTHLY, USERS
+from src.bronze.sources import BILLING_MONTHLY, NPS_SURVEYS, USERS
 from src.bronze.transforms import DUPLICATE_KEY, landing_schema, to_bronze
 
 INGEST_TS = datetime(2026, 11, 9, 12, 0, tzinfo=timezone.utc)
@@ -118,3 +118,17 @@ def test_billing_amounts_are_decimal_and_month_is_required(spark):
     assert invoice["exchange_rate_to_usd"] == Decimal("0.976840")
     assert "ingest_date" not in result.bronze.columns
     assert reasons(result) == ["missing:month"]
+
+
+def test_composite_key_keeps_one_survey_per_org_and_date(spark):
+    rows = [
+        ("org_1", "2025-07-01", "10.0", "Too expensive", None),
+        ("org_1", "2025-07-01", "20.0", "Love genAI features", None),
+        ("org_1", "2025-07-02", "30.0", None, None),
+    ]
+    raw = spark.createDataFrame(rows, landing_schema(NPS_SURVEYS)).selectExpr("*", "'landing/nps_surveys.csv' AS source_file")
+
+    result = to_bronze(raw, NPS_SURVEYS, INGEST_TS)
+
+    assert sorted(str(row["survey_date"]) for row in result.bronze.collect()) == ["2025-07-01", "2025-07-02"]
+    assert reasons(result) == [DUPLICATE_KEY]

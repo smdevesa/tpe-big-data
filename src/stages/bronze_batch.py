@@ -89,7 +89,7 @@ def _ingest(spark, source, ingest_ts, record):
     )
     if quarantine_rows:
         log.warning("%s: motivos de quarantine %s", source.name, by_reason)
-    sample = result.bronze.orderBy(source.key).limit(SAMPLE_ROWS).select(F.to_json(F.struct("*"))).collect()
+    sample = result.bronze.orderBy(*source.keys).limit(SAMPLE_ROWS).select(F.to_json(F.struct("*"))).collect()
     raw.unpersist()
 
     return {

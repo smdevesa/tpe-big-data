@@ -33,3 +33,49 @@ CREATE TABLE IF NOT EXISTS cloud_analytics.top_services_14d (
   processed_at timestamp,
   PRIMARY KEY ((org_id, as_of_date), rank)
 ) WITH CLUSTERING ORDER BY (rank ASC);
+
+-- Consulta 3: tickets críticos y tasa de SLA breach por día; una partición con todas las organizaciones.
+CREATE TABLE IF NOT EXISTS cloud_analytics.support_daily (
+  scope text,
+  ticket_date date,
+  tickets int,
+  sla_breached int,
+  sla_breach_rate double,
+  critical_tickets int,
+  critical_sla_breached int,
+  critical_sla_breach_rate double,
+  processed_at timestamp,
+  PRIMARY KEY ((scope), ticket_date)
+) WITH CLUSTERING ORDER BY (ticket_date DESC);
+
+-- Consulta 4: revenue mensual en USD con créditos, impuestos y tasa aplicada.
+CREATE TABLE IF NOT EXISTS cloud_analytics.revenue_by_org_month (
+  org_id text,
+  month date,
+  currency text,
+  invoices int,
+  subtotal_usd decimal,
+  credits_usd decimal,
+  taxes_usd decimal,
+  revenue_usd decimal,
+  exchange_rate_applied decimal,
+  exchange_rate_raw decimal,
+  has_credit_note boolean,
+  credits_missing boolean,
+  fx_rate_corrected boolean,
+  processed_at timestamp,
+  PRIMARY KEY ((org_id), month)
+) WITH CLUSTERING ORDER BY (month DESC);
+
+-- Consulta 5: tokens GenAI y costo estimado por día, solo los días con tokens.
+CREATE TABLE IF NOT EXISTS cloud_analytics.genai_tokens_by_org_day (
+  org_id text,
+  usage_date date,
+  org_name text,
+  genai_tokens bigint,
+  genai_cost_usd double,
+  cost_per_1k_tokens double,
+  events int,
+  processed_at timestamp,
+  PRIMARY KEY ((org_id), usage_date)
+) WITH CLUSTERING ORDER BY (usage_date DESC);

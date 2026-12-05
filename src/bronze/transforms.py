@@ -52,7 +52,7 @@ def to_bronze(raw: DataFrame, source, ingest_ts) -> BronzeResult:
 
     is_valid = F.col("_reason").isNull()
     same_row = Window.partitionBy("raw").orderBy("source_file")
-    same_key = Window.partitionBy(is_valid, source.key).orderBy("raw")
+    same_key = Window.partitionBy(is_valid, *source.keys).orderBy("raw")
 
     tagged = (
         raw.withColumn("raw", F.coalesce(F.col(CORRUPT_RECORD), F.to_json(F.struct(*source.columns))))

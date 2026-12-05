@@ -1,0 +1,36 @@
+2026-11-29T03:30:11Z | INFO    | src.pipeline             | comando: idempotency
+2026-11-29T03:30:11Z | INFO    | src.pipeline             | borrada /content/tpe-big-data/datalake/bronze
+2026-11-29T03:30:11Z | INFO    | src.pipeline             | borrada /content/tpe-big-data/datalake/silver
+2026-11-29T03:30:11Z | INFO    | src.pipeline             | borrada /content/tpe-big-data/datalake/gold
+2026-11-29T03:30:11Z | INFO    | src.pipeline             | borrada /content/tpe-big-data/datalake/quarantine
+2026-11-29T03:30:11Z | INFO    | src.pipeline             | borrada /content/tpe-big-data/datalake/_checkpoints
+2026-11-29T03:30:19Z | INFO    | src.pipeline             | borrado el keyspace cloud_analytics
+2026-11-29T03:30:19Z | INFO    | src.pipeline             | reset completo; Landing intacta en /content/tpe-big-data/datalake/landing
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | bronze.customers_orgs                    rows: 80 -> 80
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | bronze.users                             rows: 800 -> 800
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | bronze.resources                         rows: 400 -> 400
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | bronze.billing_monthly                   rows: 240 -> 240
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | bronze.support_tickets                   rows: 1000 -> 1000
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | bronze.marketing_touches                 rows: 1500 -> 1500
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | bronze.nps_surveys                       rows: 92 -> 92
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | bronze.usage_events                      rows: 43200 -> 43200 | rows_with_event_id: 43200 -> 43200 | distinct_event_id: 43200 -> 43200
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | silver.usage_events                      rows: 43200 -> 43200 | rows_with_event_id: 43200 -> 43200 | distinct_event_id: 43200 -> 43200 | cost_usd: 147433.98 -> 147433.98
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | quarantine.silver_usage_events           rejected: 0 -> 0 | flagged: 211 -> 211
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | gold.org_daily_usage_by_service          rows: 11050 -> 11050 | distinct_keys: 11050 -> 11050 | cost_usd: 147433.98 -> 147433.98 | requests: 2294079.0 -> 2294079.0
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | silver.support_tickets                   rows: 1000 -> 1000
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | silver.billing_monthly                   rows: 240 -> 240
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | silver.users                             rows: 800 -> 800
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | silver.nps_surveys                       rows: 92 -> 92
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | silver.marketing_touches                 rows: 1500 -> 1500
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | gold.revenue_by_org_month                rows: 240 -> 240 | distinct_keys: 240 -> 240 | revenue_usd: 164293.07 -> 164293.07
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | gold.tickets_by_org_date                 rows: 984 -> 984 | distinct_keys: 984 -> 984 | tickets: 1000.0 -> 1000.0
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | gold.genai_tokens_by_org_date            rows: 848 -> 848 | distinct_keys: 848 -> 848 | genai_tokens: 2558359.0 -> 2558359.0
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | gold.cost_anomaly_mart                   rows: 11050 -> 11050 | distinct_keys: 11050 -> 11050 | daily_cost_usd: 147433.98 -> 147433.98
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | cassandra.usage_by_org_service_day       rows: 11050 -> 11050
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | cassandra.top_services_14d               rows: 15599 -> 15599
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | cassandra.support_daily                  rows: 115 -> 115
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | cassandra.revenue_by_org_month           rows: 240 -> 240
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | cassandra.genai_tokens_by_org_day        rows: 848 -> 848
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | lectura del stream en la corrida 2: 0 filas
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | chequeos: {'same_measures': True, 'unique_keys': True, 'stream_read_nothing_new': True}
+2026-11-29T03:36:30Z | INFO    | src.pipeline             | idempotencia: ok, detalle en idempotency.json

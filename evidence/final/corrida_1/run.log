@@ -1,0 +1,49 @@
+2026-11-29T03:30:19Z | INFO    | src.pipeline             | idempotencia: corrida_1
+2026-11-29T03:30:19Z | INFO    | src.pipeline             | entorno: Python 3.13.18 | openjdk version "17.0.21.1" 2026-11-17 | PySpark 4.2.1
+2026-11-29T03:30:19Z | INFO    | src.evidence             | etapa bronze_batch: inicio
+2026-11-29T03:30:34Z | INFO    | src.spark                | SparkSession 4.2.1 iniciada (master=local[*])
+2026-11-29T03:30:58Z | INFO    | src.stages.bronze_batch  | customers_orgs: 80 landing -> 80 bronze | 0 quarantine | 0 duplicados exactos | ingest_date=2026-11-29
+2026-11-29T03:31:05Z | INFO    | src.stages.bronze_batch  | users: 800 landing -> 800 bronze | 0 quarantine | 0 duplicados exactos | ingest_date=2026-11-29
+2026-11-29T03:31:11Z | INFO    | src.stages.bronze_batch  | resources: 400 landing -> 400 bronze | 0 quarantine | 0 duplicados exactos | ingest_date=2026-11-29
+2026-11-29T03:31:16Z | INFO    | src.stages.bronze_batch  | billing_monthly: 240 landing -> 240 bronze | 0 quarantine | 0 duplicados exactos | month=2025-06-01, month=2025-07-01, month=2025-08-01
+2026-11-29T03:31:21Z | INFO    | src.stages.bronze_batch  | support_tickets: 1000 landing -> 1000 bronze | 0 quarantine | 0 duplicados exactos | ingest_date=2026-11-29
+2026-11-29T03:31:27Z | INFO    | src.stages.bronze_batch  | marketing_touches: 1500 landing -> 1500 bronze | 0 quarantine | 0 duplicados exactos | ingest_date=2026-11-29
+2026-11-29T03:31:31Z | INFO    | src.stages.bronze_batch  | nps_surveys: 92 landing -> 92 bronze | 0 quarantine | 0 duplicados exactos | ingest_date=2026-11-29
+2026-11-29T03:31:31Z | INFO    | src.evidence             | etapa bronze_batch: ok en 71.93s, evidencia en evidence/final/corrida_1/bronze_batch.json
+2026-11-29T03:31:31Z | INFO    | src.evidence             | etapa bronze_stream: inicio
+2026-11-29T03:32:29Z | INFO    | src.stages.bronze_stream | usage_events: 120 archivos, 12 micro-lotes, 43200 leídos -> 43200 escritos (Bronze total 43200) | 0 duplicados | 0 descartados por watermark | 39599 fuera de orden (91.7%, atraso máximo 59 d 23 h 54 min)
+2026-11-29T03:32:29Z | INFO    | src.evidence             | etapa bronze_stream: ok en 58.23s, evidencia en evidence/final/corrida_1/bronze_stream.json
+2026-11-29T03:32:29Z | INFO    | src.evidence             | etapa silver: inicio
+2026-11-29T03:32:57Z | INFO    | src.stages.silver        | usage_events: 43200 bronze -> 43200 silver | 0 rechazados | 211 flagged | unit nula con value: 2038 detectados, 2038 resueltos
+2026-11-29T03:32:57Z | INFO    | src.stages.silver        | flags: cost_anomaly=211, value_missing=877, unit_inferred=2075, before_resource_created=7371, unknown_schema_version=0
+2026-11-29T03:32:57Z | INFO    | src.stages.silver        | ejemplo ('org_cvs4f8cg', '2025-08-17', 'networking'): 6 eventos, 4.8360 USD, 376.0 requests, 1 sin value
+2026-11-29T03:33:00Z | INFO    | src.stages.silver        | support_tickets: 1000 filas en Silver | csat_out_of_range=40, is_open=240
+2026-11-29T03:33:01Z | INFO    | src.stages.silver        | billing_monthly: 240 filas en Silver | credits_missing=137, credit_note=13, fx_rate_corrected=160
+2026-11-29T03:33:02Z | INFO    | src.stages.silver        | users: 800 filas en Silver | login_before_creation=232
+2026-11-29T03:33:02Z | INFO    | src.stages.silver        | nps_surveys: 92 filas en Silver | nps_out_of_range=0
+2026-11-29T03:33:03Z | INFO    | src.stages.silver        | marketing_touches: 1500 filas en Silver | converted_without_click=96
+2026-11-29T03:33:11Z | INFO    | src.evidence             | etapa silver: ok en 41.29s, evidencia en evidence/final/corrida_1/silver.json
+2026-11-29T03:33:11Z | INFO    | src.evidence             | etapa gold: inicio
+2026-11-29T03:33:23Z | INFO    | src.stages.gold          | org_daily_usage_by_service: 11050 filas (80 orgs, 262 series de 24-60 días) | concilia con Silver: 147433.98 USD, 2294079 requests, 43200 eventos
+2026-11-29T03:33:23Z | INFO    | src.stages.gold          | anomalías de costo (|z| > 3.5): 134 días (124 altos, 10 bajos), 0 series sin referencia
+2026-11-29T03:33:23Z | INFO    | src.stages.gold          | sensibilidad del umbral: |z| > 3.0: 199 (1.8 %), |z| > 3.5: 134 (1.21 %), |z| > 4.0: 100 (0.9 %)
+2026-11-29T03:33:23Z | INFO    | src.stages.gold          | ejemplo ('org_cvs4f8cg', '2025-08-17', 'networking'): 4.8360 USD, 376.0 requests, 6 eventos, 1 sin value
+2026-11-29T03:33:28Z | INFO    | src.stages.gold          | revenue_by_org_month: 240 filas | concilia: revenue_usd 164293.07, invoices 240.0
+2026-11-29T03:33:30Z | INFO    | src.stages.gold          | tickets_by_org_date: 984 filas | concilia: tickets 1000.0, sla_breached 95.0
+2026-11-29T03:33:34Z | INFO    | src.stages.gold          | genai_tokens_by_org_date: 848 filas | concilia: genai_tokens 2558359.0
+2026-11-29T03:33:37Z | INFO    | src.stages.gold          | cost_anomaly_mart: 11050 filas | concilia: rows 11050.0, anomalies 134.0
+2026-11-29T03:33:40Z | INFO    | src.stages.gold          | facturación: ARS 51 facturas, 50292.74 -> 75.75 USD, EUR 29 facturas, 28750.42 -> 31965.9 USD, USD 160 facturas, 132251.42 -> 132251.42 USD | 50 orgs con más de una moneda | 80 facturas sin uso | correlación subtotal-uso 0.04
+2026-11-29T03:33:40Z | INFO    | src.evidence             | etapa gold: ok en 29.15s, evidencia en evidence/final/corrida_1/gold.json
+2026-11-29T03:33:40Z | INFO    | src.evidence             | etapa serving: inicio
+2026-11-29T03:33:59Z | INFO    | src.stages.serving       | cloud_analytics.usage_by_org_service_day: 11050 filas cargadas en 12.9s, 11050 en Cassandra
+2026-11-29T03:34:11Z | INFO    | src.stages.serving       | cloud_analytics.top_services_14d: 15599 filas cargadas en 9.4s, 15599 en Cassandra
+2026-11-29T03:34:13Z | INFO    | src.stages.serving       | cloud_analytics.support_daily: 115 filas cargadas en 0.8s, 115 en Cassandra
+2026-11-29T03:34:14Z | INFO    | src.stages.serving       | cloud_analytics.revenue_by_org_month: 240 filas cargadas en 0.9s, 240 en Cassandra
+2026-11-29T03:34:15Z | INFO    | src.stages.serving       | cloud_analytics.genai_tokens_by_org_day: 848 filas cargadas en 1.1s, 848 en Cassandra
+2026-11-29T03:34:15Z | INFO    | src.stages.serving       | Consulta 1 -> 6 filas en 19.6 ms
+2026-11-29T03:34:15Z | INFO    | src.stages.serving       | Consulta 2 -> 3 filas en 14.6 ms
+2026-11-29T03:34:15Z | INFO    | src.stages.serving       | Consulta 3 -> 30 filas en 17.2 ms
+2026-11-29T03:34:15Z | INFO    | src.stages.serving       | Consulta 4 -> 3 filas en 17.6 ms
+2026-11-29T03:34:15Z | INFO    | src.stages.serving       | Consulta 5 -> 5 filas en 18.2 ms
+2026-11-29T03:34:15Z | INFO    | src.evidence             | etapa serving: ok en 35.56s, evidencia en evidence/final/corrida_1/serving.json
+2026-11-29T03:34:15Z | INFO    | src.pipeline             | corrida completa: bronze_batch -> bronze_stream -> silver -> gold -> serving

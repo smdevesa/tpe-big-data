@@ -61,7 +61,7 @@ El notebook instala Java 17, las dependencias y Cassandra 5.0.4 ([`infra/colab_s
 | Consultas | 5 consultas con 6, 3, 30, 3 y 5 filas |
 | Pruebas | `91 passed` |
 
-Para la defensa: [`notebooks/demo_colab.ipynb`](https://colab.research.google.com/github/smdevesa/tpe-big-data/blob/main/notebooks/demo_colab.ipynb). Se ejecuta completo antes de la llamada y después solo las celdas *En vivo*.
+La demo del video usa [`notebooks/demo_colab.ipynb`](https://colab.research.google.com/github/smdevesa/tpe-big-data/blob/main/notebooks/demo_colab.ipynb).
 
 ## Instalación local
 

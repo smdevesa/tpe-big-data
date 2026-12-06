@@ -109,13 +109,11 @@ Borra Bronze, Silver, Gold, quarantine, checkpoints y el keyspace de Cassandra. 
 
 | Síntoma | Causa y solución |
 |---|---|
-| `NoHostAvailable` o `Cassandra no responde en 127.0.0.1` | El contenedor todavía arranca: tarda unos 30 s. Ver `docker logs tpe-cassandra`. |
-| `JAVA_HOME is not set` o `java: command not found` | Spark necesita Java 17 o 21: `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` |
-| `Python in worker has different version` | El worker de Spark tomó otro Python. Correr con el Python del venv; `src/spark.py` fija `PYSPARK_PYTHON` a ese intérprete. |
-| `NullPointerException` en `executor-heartbeater` en Colab | Ruido interno de Spark: no afecta el resultado. |
-| `idempotencia: failed` con `stream_read_nothing_new: false` | Se borró el checkpoint entre corridas. Volver a correr `idempotency`, que empieza con `reset`. |
-| La evidencia oficial cambió después de una prueba | `EVIDENCE_DIR=/otra/carpeta python -m src.pipeline …` escribe la evidencia en otra carpeta. |
-| Colab queda con un estado viejo | *Desconectar y borrar el entorno de ejecución* y *Ejecutar todas*. |
+| `NoHostAvailable` en la etapa serving | Cassandra todavía está arrancando: tarda unos 30 s. Ver `docker logs tpe-cassandra`. |
+| `JAVA_HOME is not set` | Spark necesita Java 17 o 21: `export JAVA_HOME=$(/usr/libexec/java_home -v 21)` |
+| `NullPointerException` en `executor-heartbeater` en Colab | Mensaje interno de Spark al cerrar: no afecta el resultado. |
+| Colab corre una versión vieja del repositorio | *Desconectar y borrar el entorno de ejecución* y *Ejecutar todas*. |
+| Probar sin pisar `evidence/final` | `EVIDENCE_DIR=/otra/carpeta python -m src.pipeline run` |
 
 ## Limitaciones
 

@@ -16,6 +16,18 @@ Proyecto integrador de **72.80 Big Data** (ITBA, 2.º cuatrimestre 2026).
 | Primera: diseño | [`docs/Primera-Entrega.pdf`](docs/Primera-Entrega.pdf) |
 | Segunda: implementación | [`docs/Segunda-Entrega.pdf`](docs/Segunda-Entrega.pdf) |
 | Final: documentación técnica | [`docs/Entrega-Final.pdf`](docs/Entrega-Final.pdf) |
+| Final: presentación ejecutiva | [`docs/Presentacion-Final.pdf`](docs/Presentacion-Final.pdf) |
+| Final: video explicativo | [YouTube](https://www.youtube.com/watch?v=TEsXNpAcfzA) |
+
+## Objetivo
+
+Integrar los datos de un proveedor de nube (siete fuentes CSV y un stream de eventos de uso) en un pipeline reproducible que responda desde Cassandra las preguntas de tres áreas:
+
+| Área | Pregunta |
+|---|---|
+| FinOps | Costo y requests diarios por organización y servicio, top de servicios en 14 días, anomalías de costo y revenue mensual en USD |
+| Soporte | Tickets críticos y tasa de incumplimiento de SLA por día en los últimos 30 días |
+| Producto | Tokens de GenAI y costo estimado por día |
 
 ## Arquitectura
 
@@ -104,6 +116,19 @@ Borra Bronze, Silver, Gold, quarantine, checkpoints y el keyspace de Cassandra. 
 | `idempotencia: failed` con `stream_read_nothing_new: false` | Se borró el checkpoint entre corridas. Volver a correr `idempotency`, que empieza con `reset`. |
 | La evidencia oficial cambió después de una prueba | `EVIDENCE_DIR=/otra/carpeta python -m src.pipeline …` escribe la evidencia en otra carpeta. |
 | Colab queda con un estado viejo | *Desconectar y borrar el entorno de ejecución* y *Ejecutar todas*. |
+
+## Limitaciones
+
+| Limitación | Detalle |
+|---|---|
+| Facturas en ARS | Los subtotales tienen la misma escala en las tres monedas: con la tasa del dato, 51 facturas pasan de 50.292,74 a 75,75 USD |
+| Facturación contra uso | Correlación 0,04 entre subtotal y costo de uso del mismo mes; las facturas de junio no tienen eventos de uso |
+| SLA de tickets críticos | 0 de 17 incumplieron en los últimos 30 días, por eso la consulta 3 publica también la tasa de todos los tickets |
+| Anomalías | El MAD usa la serie completa de cada organización y servicio: sirve para análisis retrospectivo, no para detección en línea; sin casos etiquetados no se mide la precisión |
+| Seguridad | El email queda en claro en Landing y Bronze; en Silver se reemplaza por un SHA-256 sin salt |
+| Infraestructura | Cassandra single-node con RF 1 y Spark en modo local, dimensionados para el dataset |
+
+Detalle y próximos pasos: sección 7 de [`docs/Entrega-Final.pdf`](docs/Entrega-Final.pdf).
 
 ## Estructura
 
